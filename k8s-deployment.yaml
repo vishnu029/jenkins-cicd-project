@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins-cicd-app
+  labels:
+    app: jenkins-cicd-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: jenkins-cicd-app
+  template:
+    metadata:
+      labels:
+        app: jenkins-cicd-app
+    spec:
+      containers:
+      - name: app
+        image: your-dockerhub-username/jenkins-cicd-app:IMAGE_TAG
+        ports:
+        - containerPort: 3000
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jenkins-cicd-app-service
+spec:
+  selector:
+    app: jenkins-cicd-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: LoadBalancer
